@@ -8,10 +8,7 @@
   <script>
     // 强制重定向到 GitHub OAuth
     window.location.href = 
-      'https://github.com/login/oauth/authorize?' + 
-      'client_id=Ov23liFv67fUjZraCzKV' + // 替换为您的 Client ID
-      'redirect_uri=' + encodeURIComponent(window.location.origin + '/admin/') +
-      '&scope=repo';
+      'https://github.com/login/oauth/authorize?client_id=Ov23liFv67fUjZraCzKV&provider=github&site_id=astro.hehonglei.cn&scope=repo'
   </script>
 </head>
 <body>
