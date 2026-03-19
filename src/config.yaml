@@ -1,22 +1,22 @@
 site:
-  name: AstroWind
-  site: 'https://astrowind.vercel.app'
+  name: Hehonglei的个人博客
+  site: 'https://astr.hehonglei.cn'
   base: '/'
   trailingSlash: false
 
-  googleSiteVerificationId: orcPxI47GSa-cRvY11tUe6iGg2IO_RPvnA1q95iEM3M
+  googleSiteVerificationId: xxxx
 
 # Default SEO metadata
 metadata:
   title:
-    default: AstroWind
+    default: Hehonglei的个人博客
     template: '%s — AstroWind'
-  description: "\U0001F680 Suitable for Startups, Small Business, Sass Websites, Professional Portfolios, Marketing Websites, Landing Pages & Blogs."
+  description: "\U0001F680 欢迎访问hehonglei的个人博客！"
   robots:
     index: true
     follow: true
   openGraph:
-    site_name: AstroWind
+    site_name: Hehonglei的个人博客
     images:
       - url: '~/assets/images/default.png'
         width: 1200
