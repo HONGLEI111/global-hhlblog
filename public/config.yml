@@ -1,5 +1,5 @@
 backend:
-  name: hongleiblog
+  name: github
   repo: HONGLEI111/astroblog  # 您的 GitHub 仓库
   branch: main                # 默认分支（通常是 main 或 master）
   auth_endpoint: "/admin/auth.html"
