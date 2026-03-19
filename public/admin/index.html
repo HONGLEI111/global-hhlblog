@@ -4,47 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Content Manager</title>
-  
-  <!-- 添加此脚本块（替换原有 CMS 引入方式） -->
-  <script>
-    CMS_MANUAL_INIT = true; // 禁用自动初始化
-    document.addEventListener('DOMContentLoaded', () => {
-      CMS.init({
-        config: {
-          // 强制指定完整配置路径
-          load_config_file: false,
-          public_folder: "/assets/images",
-          media_folder: "/assets/images",
-          backend: {
-            name: "github",
-            repo: "HONGLEI111/astroblog",
-            branch: "main",
-            site_domain: "https://astro.hehonglei.cn" // 您的自定义域名
-          },
-          collections: [
-            // 复用您原有的集合配置（从 config.yml 复制到这里）
-            {
-              name: "blog",
-              label: "Blog Posts",
-              folder: "src/content/blog",
-              create: true,
-              slug: "{{year}}-{{month}}-{{day}}-{{slug}}",
-              fields: [
-                { label: "Title", name: "title", widget: "string", required: true },
-                { label: "Publish Date", name: "date", widget: "datetime", default: "", required: true },
-                { label: "Description", name: "description", widget: "text" },
-                { label: "Featured Image", name: "image", widget: "image", media_folder: "" },
-                { label: "Body", name: "body", widget: "markdown" }
-              ]
-            }
-          ]
-        }
-      });
-    });
-  </script>
+  <!-- 加载 Decap CMS 核心文件 -->
+  <script src="https://unpkg.com/decap-cms@latest/dist/decap-cms.js"></script>
 </head>
 <body>
-  <!-- 管理界面将自动渲染到这里 -->
+  <!-- Decap CMS 会自动加载 config.yml -->
 </body>
 </html>
 
