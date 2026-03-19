@@ -1,8 +1,8 @@
 backend:
-  name: github
+  name: hongleiblog
   repo: HONGLEI111/astroblog  # 您的 GitHub 仓库
   branch: main                # 默认分支（通常是 main 或 master）
-  auth_endpoint: "/admin/auth.html", 
+  auth_endpoint: "/admin/auth.html"
 
 media_folder: "src/assets/images"    # 上传图片的存储路径（相对于项目根目录）
 public_folder: "src/assets/images" # 图片的公开访问 URL（关键！需包含仓库名）
