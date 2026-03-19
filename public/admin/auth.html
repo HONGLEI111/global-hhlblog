@@ -1,0 +1,21 @@
+<!-- public/admin/auth.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Authentication</title>
+  <!-- 添加此脚本 -->
+  <script>
+    // 强制重定向到 GitHub OAuth
+    window.location.href = 
+      'https://github.com/login/oauth/authorize?' + 
+      'client_id=Ov23liFv67fUjZraCzKV' + // 替换为您的 Client ID
+      'redirect_uri=' + encodeURIComponent(window.location.origin + '/admin/') +
+      '&scope=repo';
+  </script>
+</head>
+<body>
+  <p>Redirecting to GitHub login...</p>
+</body>
+</html>
+
