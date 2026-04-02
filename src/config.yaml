@@ -1,5 +1,5 @@
 site:
-  name: Hehonglei的个人博客
+  name: 贺宏磊的个人博客
   site: 'https://astr.hehonglei.cn'
   base: '/'
   trailingSlash: false
@@ -9,14 +9,14 @@ site:
 # Default SEO metadata
 metadata:
   title:
-    default: Hehonglei的个人博客
+    default: 贺宏磊的个人博客
     template: '%s — AstroWind'
-  description: "\U0001F680 欢迎访问hehonglei的个人博客！"
+  description: "\U0001F680 欢迎访问贺宏磊的个人博客！"
   robots:
     index: true
     follow: true
   openGraph:
-    site_name: Hehonglei的个人博客
+    site_name: 贺宏磊的个人博客
     images:
       - url: '~/assets/images/default.png'
         width: 1200
