@@ -2,7 +2,7 @@
 
 A modern, multilingual personal blog built with **Astro 5**, **Tailwind CSS**, and **Pagefind** search. Features AI-powered content translation, Decap CMS integration, and a clean component architecture inspired by FireflyBlog.
 
-> 🚀 Live at [astr.hehonglei.cn](https://astr.hehonglei.cn)
+> 🚀 Live at [www.hehonglei.com](https://www.hehonglei.com)
 
 ## ✨ Features
 
@@ -26,8 +26,8 @@ A modern, multilingual personal blog built with **Astro 5**, **Tailwind CSS**, a
 ### Install & Run
 
 ```bash
-git clone https://github.com/HONGLEI111/astroblog.git
-cd astroblog/virtual-venus
+git clone https://github.com/HONGLEI111/global-hhlblog.git
+cd global-hhlblog
 
 npm install
 npm run dev          # → http://localhost:4321

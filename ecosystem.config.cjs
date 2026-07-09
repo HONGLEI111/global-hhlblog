@@ -3,7 +3,7 @@ module.exports = {
     name: 'astro-app',
     script: 'npm',
     args: 'run dev -- --host 0.0.0.0',
-    cwd: '/usr/hhl/blog/astroblog/virtual-venus',
+    cwd: './',
     instances: 1,
     autorestart: true,
     watch: false,

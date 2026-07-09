@@ -1,8 +1,8 @@
 backend:
   name: github
-  repo: HONGLEI111/astroblog  # Your GitHub repository
+  repo: HONGLEI111/global-hhlblog  # Your GitHub repository
   branch: main                # Default branch (usually main or master)
-  base_url: https://astro.hehonglei.cn
+  base_url: https://www.hehonglei.com
   auth_endpoint: /admin/auth/
 
 media_folder: "src/assets/images"    # Storage path for uploaded images (relative to project root)
