@@ -27,3 +27,9 @@ pnpm-lock.yaml
 # Only zh, en, ja are manually curated and committed
 src/content/posts/!(zh|en|ja)/
 src/i18n/locales/!(zh|en|ja).json
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
