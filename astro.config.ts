@@ -24,6 +24,17 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
 export default defineConfig({
   output: 'static',
 
+  i18n: {
+    defaultLocale: 'zh',
+    locales: [
+      'zh', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'ru',
+      'ar', 'hi', 'th', 'vi', 'id', 'tr', 'it', 'nl', 'pl', 'uk', 'sv',
+    ],
+    routing: {
+      prefixDefaultLocale: true,
+    },
+  },
+
   integrations: [
     tailwind({
       applyBaseStyles: false,

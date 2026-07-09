@@ -29,6 +29,9 @@ export interface MetaDataConfig extends Omit<MetaData, 'title'> {
 export interface I18NConfig {
   language: string;
   textDirection: string;
+  defaultLocale: string;
+  locales: string[];
+  curatedLocales: string[];
   dateFormatter?: Intl.DateTimeFormat;
 }
 export interface AppBlogConfig {
@@ -120,8 +123,11 @@ const getMetadata = (config: Config) => {
 
 const getI18N = (config: Config) => {
   const _default = {
-    language: 'en',
+    language: 'zh',
     textDirection: 'ltr',
+    defaultLocale: 'zh',
+    locales: ['zh', 'en'],
+    curatedLocales: ['zh', 'en'],
   };
 
   const value = merge({}, _default, config?.i18n ?? {});

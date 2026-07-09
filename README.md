@@ -1,303 +1,177 @@
-# 🚀 AstroWind
+# He Honglei's Blog
 
-<img src="https://raw.githubusercontent.com/arthelokyo/.github/main/resources/astrowind/lighthouse-score.png" align="right"
-     alt="AstroWind Lighthouse Score" width="100" height="358">
+A modern, multilingual personal blog built with **Astro 5**, **Tailwind CSS**, and **Pagefind** search. Features AI-powered content translation, Decap CMS integration, and a clean component architecture inspired by FireflyBlog.
 
-🌟 _Most *starred* & *forked* Astro theme in 2022, 2023 & 2024_. 🌟
+> 🚀 Live at [astr.hehonglei.cn](https://astr.hehonglei.cn)
 
-**AstroWind** is a free and open-source template to make your website using **[Astro 5.0](https://astro.build/) + [Tailwind CSS](https://tailwindcss.com/)**. Ready to start a new project and designed taking into account web best practices.
+## ✨ Features
 
-- ✅ **Production-ready** scores in **PageSpeed Insights** reports.
-- ✅ Integration with **Tailwind CSS** supporting **Dark mode** and **_RTL_**.
-- ✅ **Fast and SEO friendly blog** with automatic **RSS feed**, **MDX** support, **Categories & Tags**, **Social Share**, ...
-- ✅ **Image Optimization** (using new **Astro Assets** and **Unpic** for Universal image CDN).
-- ✅ Generation of **project sitemap** based on your routes.
-- ✅ **Open Graph tags** for social media sharing.
-- ✅ **Analytics** built-in Google Analytics, and Splitbee integration.
+- **⚡ Astro 5** — Static site generation with excellent performance and zero-JS-by-default philosophy
+- **🎨 Tailwind CSS** — Utility-first CSS framework for rapid UI development
+- **🔍 Full-text Search** — Powered by [Pagefind](https://pagefind.app/), with a navbar search panel and dedicated search page
+- **🌐 20 Languages** — Multilingual support with AI-powered auto-translation via `ai-i18n-tools`
+- **📝 Decap CMS** — Git-based headless CMS for content management
+- **📱 Responsive + Dark Mode** — Mobile-first design with system/light/dark theme support
+- **📡 RSS + Sitemap** — Auto-generated RSS feed and XML sitemap
+- **🐳 Docker** — Dockerfile with nginx for containerized deployment
+- **🔄 PM2** — Process manager config for production deployment
 
-<br>
+## 🚀 Quick Start
 
-![AstroWind Theme Screenshot](https://raw.githubusercontent.com/arthelokyo/.github/main/resources/astrowind/screenshot-astrowind-1.0.png)
+### Prerequisites
 
-[![arthelokyo](https://custom-icon-badges.demolab.com/badge/made%20by%20-arthelokyo-556bf2?style=flat-square&logo=arthelokyo&logoColor=white&labelColor=101827)](https://github.com/arthelokyo)
-[![License](https://img.shields.io/github/license/arthelokyo/astrowind?style=flat-square&color=dddddd&labelColor=000000)](https://github.com/arthelokyo/astrowind/blob/main/LICENSE.md)
-[![Maintained](https://img.shields.io/badge/maintained%3F-yes-brightgreen.svg?style=flat-square)](https://github.com/arthelokyo)
-[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat-square)](https://github.com/arthelokyo/astrowind#contributing)
-[![Known Vulnerabilities](https://snyk.io/test/github/arthelokyo/astrowind/badge.svg?style=flat-square)](https://snyk.io/test/github/arthelokyo/astrowind)
-[![Stars](https://img.shields.io/github/stars/arthelokyo/astrowind.svg?style=social&label=stars&maxAge=86400&color=ff69b4)](https://github.com/arthelokyo/astrowind)
-[![Forks](https://img.shields.io/github/forks/arthelokyo/astrowind.svg?style=social&label=forks&maxAge=86400&color=ff69b4)](https://github.com/arthelokyo/astrowind)
+- **Node.js** 18.17.1+ or 20.3.0+ or ≥21.0.0
+- **npm**
 
-<br>
+### Install & Run
 
-<details open>
-<summary>Table of Contents</summary>
+```bash
+git clone https://github.com/HONGLEI111/astroblog.git
+cd astroblog/virtual-venus
 
-- [Demo](#demo)
-- [Upcoming: AstroWind 2.0 – We Need Your Vision!](#-upcoming-astrowind-20--we-need-your-vision)
-- [TL;DR](#tldr)
-- [Getting started](#getting-started)
-  - [Project structure](#project-structure)
-  - [Commands](#commands)
-  - [Configuration](#configuration)
-  - [Deploy](#deploy)
-- [Frequently Asked Questions](#frequently-asked-questions)
-- [Related Projects](#related-projects)
-- [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
-
-</details>
-
-<br>
-
-## Demo
-
-📌 [https://astrowind.vercel.app/](https://astrowind.vercel.app/)
-
-<br>
-
-## 🔔 Upcoming: AstroWind 2.0 – We Need Your Vision!
-
-We're embarking on an exciting journey with **AstroWind 2.0**, and we want you to be a part of it! We're currently taking the first steps in developing this new version and your insights are invaluable. Join the discussion and share your feedback, ideas, and suggestions to help shape the future of **AstroWind**. Let's make **AstroWind 2.0** even better, together!
-
-[Share Your Feedback in Our Discussion!](https://github.com/arthelokyo/astrowind/discussions/392)
-
-<br>
-
-## TL;DR
-
-```shell
-npm create astro@latest -- --template arthelokyo/astrowind
+npm install
+npm run dev          # → http://localhost:4321
+npm run build        # Production build (Astro + Pagefind indexing)
+npm run preview      # Preview production build locally
 ```
 
-## Getting started
+### Docker
 
-**AstroWind** tries to give you quick access to creating a website using [Astro 5.0](https://astro.build/) + [Tailwind CSS](https://tailwindcss.com/). It's a free theme which focuses on simplicity, good practices and high performance.
+```bash
+docker compose up -d   # → http://localhost:8080
+```
 
-Very little vanilla javascript is used only to provide basic functionality so that each developer decides which framework (React, Vue, Svelte, Solid JS...) to use and how to approach their goals.
-
-In this version the template supports all the options in the `output` configuration, `static`, `hybrid` and `server`, but the blog only works with `prerender = true`. We are working on the next version and aim to make it fully compatible with SSR.
-
-### Project structure
-
-Inside **AstroWind** template, you'll see the following folders and files:
+## 📁 Project Structure
 
 ```
-/
-├── public/
-│   ├── _headers
-│   └── robots.txt
+virtual-venus/
 ├── src/
-│   ├── assets/
-│   │   ├── favicons/
-│   │   ├── images/
-│   │   └── styles/
-│   │       └── tailwind.css
 │   ├── components/
-│   │   ├── blog/
-│   │   ├── common/
-│   │   ├── ui/
-│   │   ├── widgets/
-│   │   │   ├── Header.astro
-│   │   │   └── ...
-│   │   ├── CustomStyles.astro
-│   │   ├── Favicons.astro
-│   │   └── Logo.astro
-│   ├── content/
-│   │   ├── post/
-│   │   │   ├── post-slug-1.md
-│   │   │   ├── post-slug-2.mdx
-│   │   │   └── ...
-│   │   └-- config.ts
-│   ├── layouts/
-│   │   ├── Layout.astro
-│   │   ├── MarkdownLayout.astro
-│   │   └── PageLayout.astro
-│   ├── pages/
-│   │   ├── [...blog]/
-│   │   │   ├── [category]/
-│   │   │   ├── [tag]/
-│   │   │   ├── [...page].astro
-│   │   │   └── index.astro
-│   │   ├── index.astro
-│   │   ├── 404.astro
-│   │   ├-- rss.xml.ts
-│   │   └── ...
-│   ├── utils/
-│   ├── config.yaml
-│   └── navigation.js
-├── package.json
-├── astro.config.ts
-└── ...
+│   │   ├── analytics/       # Analytics tracking (Google, Splitbee)
+│   │   ├── common/          # Shared components (Button, Image, Logo, Form...)
+│   │   ├── controls/        # Interactive controls (ThemeToggle, SearchPanel...)
+│   │   ├── layout/          # Layout components (Header, Footer, PostPage...)
+│   │   └── widget/          # Page section widgets (Hero, Features, Contact...)
+│   ├── content/posts/       # Blog posts organized by language (zh/, en/, ja/, ...)
+│   ├── i18n/                # Locale files + translation utilities
+│   ├── layouts/             # Base layouts (Layout, PageLayout, LandingLayout)
+│   ├── pages/               # Route pages with [lang] prefix for i18n routing
+│   ├── utils/               # Utility functions
+│   ├── config.yaml          # Site-wide configuration
+│   └── navigation.ts        # Navigation menu data
+├── public/                  # Static assets + Decap CMS admin config
+├── pagefind.yml             # Pagefind search configuration
+├── astro.config.ts          # Astro configuration
+├── tailwind.config.js       # Tailwind CSS configuration
+├── Dockerfile + nginx/      # Docker deployment
+└── ecosystem.config.cjs     # PM2 deployment
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## 🛠️ Configuration
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory if they do not require any transformation or in the `assets/` directory if they are imported directly.
-
-[![Edit AstroWind on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://githubbox.com/arthelokyo/astrowind/tree/main) [![Open in Gitpod](https://svgshare.com/i/xdi.svg)](https://gitpod.io/?on=gitpod#https://github.com/arthelokyo/astrowind) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/arthelokyo/astrowind)
-
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file `README.md`. Update `src/config.yaml` and contents. Have fun!
-
-<br>
-
-### Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command             | Action                                             |
-| :------------------ | :------------------------------------------------- |
-| `npm install`       | Installs dependencies                              |
-| `npm run dev`       | Starts local dev server at `localhost:4321`        |
-| `npm run build`     | Build your production site to `./dist/`            |
-| `npm run preview`   | Preview your build locally, before deploying       |
-| `npm run check`     | Check your project for errors                      |
-| `npm run fix`       | Run Eslint and format codes with Prettier          |
-| `npm run astro ...` | Run CLI commands like `astro add`, `astro preview` |
-
-<br>
-
-### Configuration
-
-Basic configuration file: `./src/config.yaml`
+Edit **`src/config.yaml`** to customize your blog:
 
 ```yaml
 site:
-  name: 'Example'
-  site: 'https://example.com'
-  base: '/' # Change this if you need to deploy to Github Pages, for example
-  trailingSlash: false # Generate permalinks with or without "/" at the end
+  name: 'Your Site Name'
+  site: 'https://your-domain.com'
 
-  googleSiteVerificationId: false # Or some value,
-
-# Default SEO metadata
 metadata:
   title:
-    default: 'Example'
-    template: '%s — Example'
-  description: 'This is the default meta description of Example website'
-  robots:
-    index: true
-    follow: true
-  openGraph:
-    site_name: 'Example'
-    images:
-      - url: '~/assets/images/default.png'
-        width: 1200
-        height: 628
-    type: website
-  twitter:
-    handle: '@twitter_user'
-    site: '@twitter_user'
-    cardType: summary_large_image
-
-i18n:
-  language: en
-  textDirection: ltr
+    default: 'Your Site Name'
+    template: '%s — Your Site Name'
+  description: 'Your site description'
 
 apps:
   blog:
-    isEnabled: true # If the blog will be enabled
-    postsPerPage: 6 # Number of posts per page
-
-    post:
-      isEnabled: true
-      permalink: '/blog/%slug%' # Variables: %slug%, %year%, %month%, %day%, %hour%, %minute%, %second%, %category%
-      robots:
-        index: true
-
-    list:
-      isEnabled: true
-      pathname: 'blog' # Blog main path, you can change this to "articles" (/articles)
-      robots:
-        index: true
-
-    category:
-      isEnabled: true
-      pathname: 'category' # Category main path /category/some-category, you can change this to "group" (/group/some-category)
-      robots:
-        index: true
-
-    tag:
-      isEnabled: true
-      pathname: 'tag' # Tag main path /tag/some-tag, you can change this to "topics" (/topics/some-category)
-      robots:
-        index: false
-
-    isRelatedPostsEnabled: true # If a widget with related posts is to be displayed below each post
-    relatedPostsCount: 4 # Number of related posts to display
+    isEnabled: true
+    postsPerPage: 6
+    isRelatedPostsEnabled: true
 
 analytics:
   vendors:
     googleAnalytics:
-      id: null # or "G-XXXXXXXXXX"
+      id: null   # Set your G-XXXXXXXXXX ID
 
 ui:
-  theme: 'system' # Values: "system" | "light" | "dark" | "light:only" | "dark:only"
+  theme: 'system'   # system | light | dark | light:only | dark:only
 ```
 
-<br>
+## 🌍 Internationalization (i18n)
 
-#### Customize Design
+20 languages supported:
 
-To customize Font families, Colors or more Elements refer to the following files:
+| Type | Languages |
+|------|-----------|
+| **Curated** (committed to Git) | Chinese (`zh`), English (`en`), Japanese (`ja`) |
+| **AI-translated** (generated at build) | Korean, French, German, Spanish, Portuguese, Russian, Arabic, Hindi, Thai, Vietnamese, Indonesian, Turkish, Italian, Dutch, Polish, Ukrainian, Swedish |
 
-- `src/components/CustomStyles.astro`
-- `src/assets/styles/tailwind.css`
-
-### Deploy
-
-#### Deploy to production (manual)
-
-You can create an optimized production build with:
-
-```shell
-npm run build
+```bash
+npm run translate    # AI-translate all non-curated languages
+npm run build:all    # Translate first, then build
 ```
 
-Now, your website is ready to be deployed. All generated files are located at
-`dist` folder, which you can deploy the folder to any hosting service you
-prefer.
+## 🔍 Search (Pagefind)
 
-#### Deploy to Netlify
+Full-text static search integrated into every page:
 
-Clone this repository on your own GitHub account and deploy it to Netlify:
+- **Navbar panel** — Quick search bar in the header with floating results dropdown
+- **Search page** — `/zh/search` with detailed results and URL query support (`?q=keyword`)
+- **Zero runtime cost** — Search index built at compile time, no server needed
 
-[![Netlify Deploy button](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/arthelokyo/astrowind)
+```bash
+npm run build    # Astro build + Pagefind index generation
+```
 
-#### Deploy to Vercel
+## 📝 Writing Blog Posts
 
-Clone this repository on your own GitHub account and deploy to Vercel:
+Create `.md` or `.mdx` files under `src/content/posts/{lang}/`:
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Farthelokyo%2Fastrowind)
+```yaml
+---
+title: "Hello World"
+publishDate: 2024-06-01
+excerpt: "My first post"
+image: ~/assets/images/cover.png
+category: Tutorials
+tags: [astro, web]
+author: author-name
+draft: false
+---
 
-<br>
+Your content here...
+```
 
-## Frequently Asked Questions
+## 🚢 Deployment
 
-- Why?
--
--
+### Vercel / Netlify
 
-<br>
+Set build command to `npm run build` and publish directory to `dist`.
 
-## Related projects
+### Docker
 
-- [TailNext](https://tailnext.vercel.app/) - Free template using Next.js 14 and Tailwind CSS with the new App Router.
-- [Qwind](https://qwind.pages.dev/) - Free template to make your website using Qwik + Tailwind CSS.
+```bash
+docker build -t blog .
+docker run -p 8080:8080 blog
+```
 
-## Contributing
+### PM2
 
-If you have any ideas, suggestions or find any bugs, feel free to open a discussion, an issue or create a pull request.
-That would be very useful for all of us and we would be happy to listen and take action.
+```bash
+pm2 start ecosystem.config.cjs
+```
 
-## Acknowledgements
+## 🤝 Contributing
 
-Initially created by **Arthelokyo** and maintained by a community of [contributors](https://github.com/arthelokyo/astrowind/graphs/contributors).
+Contributions are welcome! Please open an issue or submit a Pull Request.
 
-## License
+## 📄 License
 
-**AstroWind** is licensed under the MIT license — see the [LICENSE](./LICENSE.md) file for details.
-# astroblog
+MIT — see [LICENSE](LICENSE.md).
+
+## 🙏 Acknowledgments
+
+- Forked from [AstroWind](https://github.com/onwidget/astrowind)
+- Component architecture inspired by [FireflyBlog](https://github.com/Arthelokyo/FireflyBlog)
+- Search powered by [Pagefind](https://pagefind.app/)
+- AI translation by [ai-i18n-tools](https://www.npmjs.com/package/ai-i18n-tools)

@@ -22,3 +22,8 @@ pnpm-debug.log*
 pnpm-lock.yaml
 
 .astro
+
+# AI translated content (generated at build time, not committed to Git)
+# Only zh, en, ja are manually curated and committed
+src/content/posts/!(zh|en|ja)/
+src/i18n/locales/!(zh|en|ja).json

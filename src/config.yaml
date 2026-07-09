@@ -6,12 +6,19 @@ site:
 
   googleSiteVerificationId: xxxx
 
+i18n:
+  language: zh-cn
+  textDirection: ltr
+  defaultLocale: zh
+  locales: [zh, en, ja, ko, fr, de, es, pt, ru, ar, hi, th, vi, id, tr, it, nl, pl, uk, sv]
+  curatedLocales: [zh, en, ja]
+
 # Default SEO metadata
 metadata:
   title:
     default: 贺宏磊的个人博客
     template: '%s — AstroWind'
-  description: "\U0001F680 欢迎访问贺宏磊的个人博客！"
+  description: "\U0001F680 Welcome to He Honglei's personal blog — articles on frontend, algorithms, and more."
   robots:
     index: true
     follow: true
@@ -26,10 +33,6 @@ metadata:
     handle: '@arthelokyo'
     site: '@arthelokyo'
     cardType: summary_large_image
-
-i18n:
-  language: zh-cn
-  textDirection: ltr
 
 apps:
   blog:

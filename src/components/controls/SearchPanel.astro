@@ -1,0 +1,253 @@
+---
+// SearchPanel.astro — Header search bar component (Pure Astro + Vanilla JS)
+// Based on fireflyblog's Search.svelte implementation, rewritten in vanilla JS
+import { Icon } from 'astro-icon/components';
+import { defaultLocale } from '~/i18n/index';
+import { useTranslations } from '~/i18n/utils';
+
+const lang = (Astro.params.lang || defaultLocale) as string;
+const t = await useTranslations(lang);
+---
+
+<!-- Desktop search toggle button -->
+<div id="search-bar-desktop" class="hidden md:flex items-center">
+  <button
+    id="search-toggle-desktop"
+    class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center"
+    aria-label={t('search')}
+    type="button"
+  >
+    <Icon name="tabler:search" class="w-5 h-5" />
+  </button>
+</div>
+
+<!-- Mobile search toggle button -->
+<button
+  id="search-toggle-mobile"
+  class="flex md:hidden text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 items-center"
+  aria-label={t('search')}
+  type="button"
+>
+  <Icon name="tabler:search" class="w-5 h-5" />
+</button>
+
+<!-- Search floating panel (shared by desktop + mobile) -->
+<div
+  id="search-panel"
+  class="search-panel fixed top-16 right-4 md:right-6 w-[calc(100%-2rem)] sm:w-96 lg:w-[30rem] max-h-[70vh] bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50 hidden flex-col overflow-hidden"
+>
+  <!-- Search input area -->
+  <div class="flex items-center gap-3 p-3 border-b border-gray-100 dark:border-gray-700">
+    <Icon name="tabler:search" class="w-5 h-5 text-gray-400 shrink-0" />
+    <input
+      id="search-panel-input"
+      type="text"
+      class="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400"
+      placeholder={t('search') + '...'}
+      autocomplete="off"
+    />
+    <button
+      id="search-panel-close"
+      class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded"
+      type="button"
+      aria-label="Close"
+    >
+      <Icon name="tabler:x" class="w-4 h-4" />
+    </button>
+  </div>
+
+  <!-- Search results area -->
+  <div id="search-panel-results" class="overflow-y-auto flex-1 px-3 py-2">
+    <div id="search-panel-empty" class="text-center text-sm text-gray-400 py-8">
+      {t('searchTypeSomething')}
+    </div>
+    <div id="search-panel-loading" class="hidden text-center py-8">
+      <div class="inline-block animate-spin w-5 h-5 border-2 border-gray-300 border-t-primary rounded-full"></div>
+      <span class="ml-2 text-sm text-gray-400">{t('searchLoading')}</span>
+    </div>
+    <div id="search-panel-noresults" class="hidden text-center text-sm text-gray-400 py-8">
+      {t('searchNoResults')}
+    </div>
+    <div id="search-panel-results-list" class="hidden flex flex-col gap-1"></div>
+    <a
+      id="search-panel-viewmore"
+      class="hidden text-center text-sm text-primary font-medium py-2 hover:underline cursor-pointer"
+      href={`/${lang}/search`}
+    >
+    </a>
+  </div>
+</div>
+
+<script is:inline>
+  // Search panel logic (pure vanilla JS)
+  (function () {
+    const panel = document.getElementById('search-panel');
+    const input = document.getElementById('search-panel-input');
+    const resultsList = document.getElementById('search-panel-results-list');
+    const emptyHint = document.getElementById('search-panel-empty');
+    const loadingHint = document.getElementById('search-panel-loading');
+    const noResultsHint = document.getElementById('search-panel-noresults');
+    const viewMore = document.getElementById('search-panel-viewmore');
+    const toggleDesktop = document.getElementById('search-toggle-desktop');
+    const toggleMobile = document.getElementById('search-toggle-mobile');
+    const closeBtn = document.getElementById('search-panel-close');
+
+    let pagefindReady = false;
+    let debounceTimer;
+    let currentSearchLang = document.documentElement.lang || 'zh';
+
+    // Mock data for dev mode
+    const fakeResults = [
+      {
+        url: '/',
+        meta: { title: 'Dev Mock Search Result' },
+        excerpt: 'Pagefind only works in <mark>production</mark> build.',
+      },
+    ];
+
+    function setPanelVisible(show) {
+      if (show) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+        setTimeout(() => input.focus(), 100);
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+        input.value = '';
+        resetResults();
+      }
+    }
+
+    function showHint(type) {
+      emptyHint.classList.toggle('hidden', type !== 'empty');
+      loadingHint.classList.toggle('hidden', type !== 'loading');
+      noResultsHint.classList.toggle('hidden', type !== 'noresults');
+      resultsList.classList.toggle('hidden', type === 'results' ? false : true);
+      viewMore.classList.toggle('hidden', type !== 'results' || true);
+    }
+
+    function resetResults() {
+      showHint('empty');
+      resultsList.innerHTML = '';
+      viewMore.classList.add('hidden');
+    }
+
+    function renderResults(data) {
+      resultsList.innerHTML = '';
+      const items = data.slice(0, 5);
+      items.forEach(function (item) {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className =
+          'block rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group';
+        a.innerHTML =
+          '<div class="text-sm font-medium text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">' +
+          (item.meta.title || 'Untitled') +
+          '</div>' +
+          (item.excerpt && item.excerpt.includes('<mark>')
+            ? '<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">' + item.excerpt + '</div>'
+            : '');
+        resultsList.appendChild(a);
+      });
+
+      if (data.length > 5) {
+        viewMore.classList.remove('hidden');
+        viewMore.innerHTML =
+          'View all ' + data.length + ' results' + ' <span class="inline-block">&rarr;</span>';
+        const kw = encodeURIComponent(input.value);
+        viewMore.href = '/' + currentSearchLang + '/search?q=' + kw;
+      } else {
+        viewMore.classList.add('hidden');
+      }
+    }
+
+    async function doSearch(keyword) {
+      if (!keyword || keyword.trim().length === 0) {
+        resetResults();
+        return;
+      }
+
+      showHint('loading');
+
+      try {
+        // Production mode — use Pagefind
+        if (window.pagefind && pagefindReady) {
+          const response = await window.pagefind.search(keyword, {
+            excerptLength: 20,
+          });
+          if (response && response.results.length > 0) {
+            const results = await Promise.all(response.results.map(function (r) { return r.data(); }));
+            showHint('results');
+            renderResults(results);
+          } else {
+            showHint('noresults');
+          }
+        } else if (window.pagefind && !pagefindReady) {
+          // Pagefind still loading
+          showHint('loading');
+        } else {
+          // Dev mode mock
+          if (keyword.toLowerCase().includes('mock') || keyword.length > 0) {
+            showHint('results');
+            renderResults(fakeResults);
+          } else {
+            showHint('noresults');
+          }
+        }
+      } catch (e) {
+        console.warn('Search error:', e);
+        showHint('noresults');
+      }
+    }
+
+    function onInput() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        doSearch(input.value);
+      }, 300);
+    }
+
+    // Event bindings
+    function openPanel() {
+      setPanelVisible(true);
+    }
+
+    toggleDesktop?.addEventListener('click', openPanel);
+    toggleMobile?.addEventListener('click', openPanel);
+    closeBtn?.addEventListener('click', function () { setPanelVisible(false); });
+
+    input?.addEventListener('input', onInput);
+
+    // Close panel when clicking outside
+    document.addEventListener('click', function (e) {
+      if (panel && !panel.classList.contains('hidden')) {
+        const clickedInside = panel.contains(e.target) ||
+          toggleDesktop?.contains(e.target) ||
+          toggleMobile?.contains(e.target);
+        if (!clickedInside) {
+          setPanelVisible(false);
+        }
+      }
+    });
+
+    // ESC to close
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
+        setPanelVisible(false);
+      }
+    });
+
+    // Listen for Pagefind ready event (dispatched by the loader script)
+    document.addEventListener('pagefindready', function () {
+      pagefindReady = true;
+      // Extract current language from URL path
+      var pathLang = window.location.pathname.split('/').filter(Boolean)[0];
+      if (pathLang) currentSearchLang = pathLang;
+    });
+
+    // If script already loaded (navbar may also load pagefind)
+    if (window.pagefind) {
+      pagefindReady = true;
+    }
+  })();
+</script>

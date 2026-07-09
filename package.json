@@ -1,15 +1,17 @@
 {
-  "name": "hehonglei的个人博客",
+  "name": "hehonglei-blog",
   "version": "1.0.0-beta.52",
-  "description": "欢迎访问hehonglei的个人博客",
+  "description": "He Honglei's personal blog — built with Astro 5, Tailwind CSS, and Pagefind search",
   "type": "module",
   "engines": {
     "node": "^18.17.1 || ^20.3.0 || >= 21.0.0"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --host 0.0.0.0 --port 4321",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
+    "translate": "ai-i18n-tools sync",
+    "build:all": "npm run translate && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "npm run check:astro && npm run check:eslint && npm run check:prettier",
@@ -61,6 +63,7 @@
     "sharp": "0.34.3",
     "tailwind-merge": "^2.6.0",
     "tailwindcss": "^3.4.17",
+    "pagefind": "^1.4.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.39.0",
     "unist-util-visit": "^5.0.0"

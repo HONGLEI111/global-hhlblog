@@ -1,0 +1,226 @@
+---
+// Full search page — equivalent to fireflyblog's search.astro
+import { Icon } from 'astro-icon/components';
+import Layout from '~/layouts/Layout.astro';
+import { defaultLocale, getStaticPathsLocales } from '~/i18n/index';
+import { useTranslations } from '~/i18n/utils';
+
+export async function getStaticPaths() {
+  return getStaticPathsLocales();
+}
+
+const lang = (Astro.params.lang || defaultLocale) as string;
+const t = await useTranslations(lang);
+
+const title = t('search');
+const description = '';
+---
+
+<Layout metadata={{ title, description }}>
+  <main class="min-h-[70vh] max-w-3xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+    <!-- Title -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white">
+          <Icon name="tabler:search" class="w-5 h-5" />
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">{title}</h1>
+      </div>
+    </div>
+
+    <!-- Search box -->
+    <div class="relative mb-8">
+      <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+        <Icon name="tabler:search" class="w-6 h-6 text-gray-400" />
+      </div>
+      <input
+        id="search-input"
+        type="text"
+        class="block w-full p-4 pl-12 text-base bg-transparent border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 transition-colors outline-none"
+        placeholder={t('search') + '...'}
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Loading indicator -->
+    <div id="search-loading" class="hidden flex justify-center py-16">
+      <div class="inline-block animate-spin w-8 h-8 border-[3px] border-gray-300 border-t-primary rounded-full"></div>
+      <span class="ml-3 text-gray-400">{t('searchLoading')}</span>
+    </div>
+
+    <!-- Initial hint -->
+    <div id="search-hint" class="text-center text-gray-400 py-16">
+      <Icon name="tabler:search" class="w-12 h-12 mx-auto mb-4 opacity-30" />
+      <p>{t('searchTypeSomething')}</p>
+    </div>
+
+    <!-- No results -->
+    <div id="search-noresults" class="hidden text-center text-gray-400 py-16">
+      <Icon name="tabler:mood-empty" class="w-12 h-12 mx-auto mb-4 opacity-30" />
+      <p>{t('searchNoResults')}</p>
+    </div>
+
+    <!-- Search results list -->
+    <div id="search-results" class="hidden space-y-4"></div>
+  </main>
+</Layout>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('search-input');
+    const resultsDiv = document.getElementById('search-results');
+    const loadingDiv = document.getElementById('search-loading');
+    const hintDiv = document.getElementById('search-hint');
+    const noResultsDiv = document.getElementById('search-noresults');
+
+    let pagefindReady = false;
+    let debounceTimer;
+
+    // Mock data for dev
+    const fakeResults = [
+      {
+        url: '/zh/blog/',
+        meta: { title: 'Dev Mock Result 1 — Getting Started' },
+        excerpt: 'This is a <mark>mock</mark> result for development environment.',
+      },
+      {
+        url: '/zh/blog/',
+        meta: { title: 'Dev Mock Result 2 — Tailwind CSS Tips' },
+        excerpt: 'Pagefind search only works in <mark>production</mark> build.',
+      },
+      {
+        url: '/zh/blog/',
+        meta: { title: 'Dev Mock Result 3 — Astro Guide' },
+        excerpt: 'Try running <mark>npm run build</mark> to test real search.',
+      },
+    ];
+
+    function showState(state) {
+      loadingDiv.classList.toggle('hidden', state !== 'loading');
+      hintDiv.classList.toggle('hidden', state !== 'hint');
+      noResultsDiv.classList.toggle('hidden', state !== 'noresults');
+      resultsDiv.classList.toggle('hidden', state !== 'results');
+    }
+
+    function renderResults(data) {
+      resultsDiv.innerHTML = '';
+      data.forEach(function (item) {
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className =
+          'block p-6 bg-gray-50 dark:bg-gray-800/50 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors border border-gray-200/50 dark:border-gray-700/50 group';
+        card.innerHTML =
+          '<h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors mb-2">' +
+          (item.meta.title || 'Untitled') +
+          '</h3>' +
+          (item.excerpt
+            ? '<p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-3">' + item.excerpt + '</p>'
+            : '');
+        resultsDiv.appendChild(card);
+      });
+    }
+
+    async function doSearch(keyword) {
+      if (!keyword || keyword.trim().length === 0) {
+        showState('hint');
+        resultsDiv.innerHTML = '';
+        return;
+      }
+
+      showState('loading');
+
+      try {
+        if (window.pagefind && pagefindReady) {
+          const response = await window.pagefind.search(keyword, {
+            excerptLength: 30,
+          });
+          if (response && response.results.length > 0) {
+            const results = await Promise.all(
+              response.results.map(function (r) {
+                return r.data();
+              })
+            );
+            showState('results');
+            renderResults(results);
+          } else {
+            showState('noresults');
+          }
+        } else if (!window.pagefind && !pagefindReady) {
+          // Dev mode — use mock data
+          const filtered = fakeResults.filter(function (item) {
+            return (
+              item.meta.title.toLowerCase().includes(keyword.toLowerCase()) ||
+              item.excerpt.toLowerCase().includes(keyword.toLowerCase())
+            );
+          });
+          if (filtered.length > 0) {
+            showState('results');
+            renderResults(filtered);
+          } else {
+            showState('noresults');
+          }
+        } else {
+          showState('loading');
+        }
+      } catch (e) {
+        console.warn('Search error:', e);
+        showState('noresults');
+      }
+    }
+
+    function onInput() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        doSearch(input.value);
+      }, 300);
+
+      if (!input.value || input.value.trim().length === 0) {
+        showState('hint');
+      }
+    }
+
+    input.addEventListener('input', onInput);
+
+    // Listen for pagefindready event dispatched from the loader script
+    document.addEventListener('pagefindready', function () {
+      pagefindReady = true;
+      // If there's an initial search query (from URL q param), execute search
+      var urlParams = new URLSearchParams(window.location.search);
+      var q = urlParams.get('q');
+      if (q) {
+        input.value = q;
+        doSearch(q);
+      }
+    });
+
+    // If Pagefind is already ready
+    if (window.pagefind) {
+      pagefindReady = true;
+    }
+
+    // Check URL params on page load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var urlParams = new URLSearchParams(window.location.search);
+        var q = urlParams.get('q');
+        if (q) {
+          input.value = q;
+          if (pagefindReady || window.pagefind) {
+            pagefindReady = true;
+            doSearch(q);
+          }
+        }
+      });
+    } else {
+      var urlParams = new URLSearchParams(window.location.search);
+      var q = urlParams.get('q');
+      if (q) {
+        input.value = q;
+        if (pagefindReady || window.pagefind) {
+          pagefindReady = true;
+          doSearch(q);
+        }
+      }
+    }
+  })();
+</script>

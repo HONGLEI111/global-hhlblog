@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
+import { defaultLocale, type Locale, locales } from '~/i18n/index';
 
 const generatePermalink = async ({
   id,
@@ -57,7 +58,9 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     metadata = {},
   } = data;
 
-  const slug = cleanSlug(id); // cleanSlug(rawSlug.split('/').pop());
+  // Remove language prefix (e.g. "zh/my-post" → "my-post")
+  const idWithoutLocale = id.includes('/') ? id.split('/').slice(1).join('/') : id;
+  const slug = cleanSlug(idWithoutLocale);
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
@@ -100,9 +103,17 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
   };
 };
 
-const load = async function (): Promise<Array<Post>> {
+const load = async function (locale?: string): Promise<Array<Post>> {
   const posts = await getCollection('post');
-  const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
+  const normalizedPosts = posts
+    .filter((post) => {
+      // Filter by language directory: post.id format is "zh/my-post" or "en/my-post"
+      if (locale) {
+        return post.id.startsWith(`${locale}/`);
+      }
+      return true;
+    })
+    .map(async (post) => await getNormalizedPost(post));
 
   const results = (await Promise.all(normalizedPosts))
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
@@ -111,7 +122,7 @@ const load = async function (): Promise<Array<Post>> {
   return results;
 };
 
-let _posts: Array<Post>;
+let _postsCache = new Map<string, Array<Post>>();
 
 /** */
 export const isBlogEnabled = APP_BLOG.isEnabled;
@@ -129,19 +140,19 @@ export const blogTagRobots = APP_BLOG.tag.robots;
 export const blogPostsPerPage = APP_BLOG?.postsPerPage;
 
 /** */
-export const fetchPosts = async (): Promise<Array<Post>> => {
-  if (!_posts) {
-    _posts = await load();
+export const fetchPosts = async (locale?: string): Promise<Array<Post>> => {
+  const key = locale || '__all__';
+  if (!_postsCache.has(key)) {
+    _postsCache.set(key, await load(locale));
   }
-
-  return _posts;
+  return _postsCache.get(key)!;
 };
 
 /** */
-export const findPostsBySlugs = async (slugs: Array<string>): Promise<Array<Post>> => {
+export const findPostsBySlugs = async (slugs: Array<string>, locale?: string): Promise<Array<Post>> => {
   if (!Array.isArray(slugs)) return [];
 
-  const posts = await fetchPosts();
+  const posts = await fetchPosts(locale);
 
   return slugs.reduce(function (r: Array<Post>, slug: string) {
     posts.some(function (post: Post) {
@@ -166,9 +177,9 @@ export const findPostsByIds = async (ids: Array<string>): Promise<Array<Post>> =
 };
 
 /** */
-export const findLatestPosts = async ({ count }: { count?: number }): Promise<Array<Post>> => {
+export const findLatestPosts = async ({ count, locale }: { count?: number; locale?: string }): Promise<Array<Post>> => {
   const _count = count || 4;
-  const posts = await fetchPosts();
+  const posts = await fetchPosts(locale);
 
   return posts ? posts.slice(0, _count) : [];
 };
@@ -176,71 +187,92 @@ export const findLatestPosts = async ({ count }: { count?: number }): Promise<Ar
 /** */
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  return paginate(await fetchPosts(), {
-    params: { blog: BLOG_BASE || undefined },
-    pageSize: blogPostsPerPage,
-  });
+  const paths: Array<{ params: { lang: string; page: string | undefined }; props: { page: unknown } }> = [];
+  for (const lang of locales) {
+    const posts = await fetchPosts(lang);
+    const paginated = paginate(posts, {
+      params: { lang, blog: BLOG_BASE || undefined },
+      pageSize: blogPostsPerPage,
+    });
+    paths.push(...paginated);
+  }
+  return paths;
 };
 
 /** */
 export const getStaticPathsBlogPost = async () => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  return (await fetchPosts()).flatMap((post) => ({
-    params: {
-      blog: post.permalink,
-    },
-    props: { post },
-  }));
+  const paths: Array<{ params: { lang: string; slug: string }; props: { post: Post } }> = [];
+  for (const lang of locales) {
+    const posts = await fetchPosts(lang);
+    for (const post of posts) {
+      paths.push({
+        params: { lang, slug: post.slug },
+        props: { post },
+      });
+    }
+  }
+  return paths;
 };
 
 /** */
 export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogCategoryRouteEnabled) return [];
+  const paths: Array<{ params: { lang: string; category: string; page: string | undefined }; props: { category: unknown } }> = [];
 
-  const posts = await fetchPosts();
-  const categories = {};
-  posts.map((post) => {
-    if (post.category?.slug) {
-      categories[post.category?.slug] = post.category;
-    }
-  });
-
-  return Array.from(Object.keys(categories)).flatMap((categorySlug) =>
-    paginate(
-      posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
-      {
-        params: { category: categorySlug, blog: CATEGORY_BASE || undefined },
-        pageSize: blogPostsPerPage,
-        props: { category: categories[categorySlug] },
+  for (const lang of locales) {
+    const posts = await fetchPosts(lang);
+    const categories = new Map<string, unknown>();
+    for (const post of posts) {
+      if (post.category?.slug && !categories.has(post.category.slug)) {
+        categories.set(post.category.slug, post.category);
       }
-    )
-  );
+    }
+
+    for (const [categorySlug, category] of categories) {
+      const filtered = posts.filter((post) => post.category?.slug === categorySlug);
+      const paginated = paginate(filtered, {
+        params: { lang, category: categorySlug, blog: CATEGORY_BASE || undefined },
+        pageSize: blogPostsPerPage,
+        props: { category },
+      });
+      paths.push(...paginated);
+    }
+  }
+  return paths;
 };
 
 /** */
 export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogTagRouteEnabled) return [];
+  const paths: Array<{ params: { lang: string; tag: string; page: string | undefined }; props: { tag: unknown } }> = [];
 
-  const posts = await fetchPosts();
-  const tags = {};
-  posts.map((post) => {
-    if (Array.isArray(post.tags)) {
-      post.tags.map((tag) => {
-        tags[tag?.slug] = tag;
-      });
-    }
-  });
-
-  return Array.from(Object.keys(tags)).flatMap((tagSlug) =>
-    paginate(
-      posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)),
-      {
-        params: { tag: tagSlug, blog: TAG_BASE || undefined },
-        pageSize: blogPostsPerPage,
-        props: { tag: tags[tagSlug] },
+  for (const lang of locales) {
+    const posts = await fetchPosts(lang);
+    const tags = new Map<string, unknown>();
+    for (const post of posts) {
+      if (Array.isArray(post.tags)) {
+        for (const tag of post.tags) {
+          if (tag?.slug && !tags.has(tag.slug)) {
+            tags.set(tag.slug, tag);
+          }
+        }
       }
-    )
-  );
+    }
+
+    for (const [tagSlug, tag] of tags) {
+      const filtered = posts.filter(
+        (post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)
+      );
+      const paginated = paginate(filtered, {
+        params: { lang, tag: tagSlug, blog: TAG_BASE || undefined },
+        pageSize: blogPostsPerPage,
+        props: { tag },
+      });
+      paths.push(...paginated);
+    }
+  }
+  return paths;
 };
 
 /** */

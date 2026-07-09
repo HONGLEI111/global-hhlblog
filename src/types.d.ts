@@ -279,3 +279,33 @@ export interface Content extends Omit<Headline, 'classes'>, Widget {
 }
 
 export interface Contact extends Omit<Headline, 'classes'>, Form, Widget {}
+
+// Pagefind search types
+export interface PagefindSearchResult {
+  url: string;
+  excerpt: string;
+  meta: {
+    title: string;
+    image?: string;
+  };
+  content?: string;
+  raw_url?: string;
+  word_count?: number;
+}
+
+export interface PagefindSearchResponse {
+  results: Array<{
+    id: string;
+    data: () => Promise<PagefindSearchResult>;
+  }>;
+}
+
+declare global {
+  interface Window {
+    pagefind?: {
+      search: (query: string, options?: Record<string, unknown>) => Promise<PagefindSearchResponse>;
+      options: (opts: Record<string, unknown>) => Promise<void>;
+      init: () => Promise<void>;
+    };
+  }
+}
